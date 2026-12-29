@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pcasuite"
+dynamic = ["version"]
+description = "Professional multivariate PCA & PERMANOVA suite with Tkinter GUI"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = [
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "scipy",
+    "matplotlib",
+    "seaborn",
+    "openpyxl",
+    "xlrd>=2.0.1",
+]
+
+[project.optional-dependencies]
+# Optional external reference used only by validation tests. Production
+# one-way PERMANOVA always uses the integrated scikit-bio 0.7.4 core.
+full = ["scikit-bio==0.7.4"]
+
+[project.scripts]
+pcasuite = "PCAsuite:main"
+
+[tool.setuptools]
+py-modules = ["PCAsuite", "pcasuite_selftest", "pcasuite_remediation_tests"]
+
+[tool.setuptools.dynamic]
+version = { attr = "PCAsuite.__version__" }
