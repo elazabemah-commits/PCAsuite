@@ -1,14 +1,13 @@
-name: Tests
+name: tests
 
 on:
   push:
-    branches: [main]
   pull_request:
-    branches: [main]
 
 jobs:
   test:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ['3.9', '3.12']
@@ -18,9 +17,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install
-        run: |
-          pip install -e .
-          if [ "${{ matrix.python-version }}" = "3.12" ]; then pip install -e ".[full]"; fi
-      - name: Run tests
+      - name: Install PCAsuite and integrated-core dependencies
+        run: python -m pip install .
+      - name: Install scikit-bio 0.7.4 external validation reference
+        if: matrix.python-version != '3.9'
+        run: python -m pip install 'scikit-bio==0.7.4'
+      - name: Run all 100 tests (Linux with virtual display)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python PCAsuite.py --test
+      - name: Run all 100 tests (Windows/macOS)
+        if: runner.os != 'Linux'
         run: python PCAsuite.py --test

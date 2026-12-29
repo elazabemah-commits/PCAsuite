@@ -1,13 +1,11 @@
-name: R oracle
+name: r-vegan-oracle
 
 on:
   push:
-    branches: [main]
   pull_request:
-    branches: [main]
 
 jobs:
-  r-oracle:
+  vegan-free-and-blocked:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,10 +13,11 @@ jobs:
         with:
           python-version: '3.12'
       - uses: r-lib/actions/setup-r@v2
-      - name: Install R packages
-        run: |
-          Rscript -e 'install.packages(c("vegan", "permute"), repos="https://cloud.r-project.org")'
-      - name: Install Python package
-        run: pip install -e ".[full]"
-      - name: Run tests including R oracle
-        run: python PCAsuite.py --test
+        with:
+          r-version: 'release'
+      - name: Install PCAsuite and external Python reference
+        run: python -m pip install '.[full]'
+      - name: Install vegan and permute
+        run: Rscript -e "options(Ncpus=2); install.packages(c('vegan', 'permute'), repos='https://cloud.r-project.org')"
+      - name: Run all 100 tests including the genuine blocked R oracle
+        run: xvfb-run -a python PCAsuite.py --test
